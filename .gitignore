@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+data/config.json
+data/history.json
+data/daily.log
+data/latest_news.json

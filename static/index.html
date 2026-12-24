@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杨鑫乾 · 每日 AI 推送助手</title>
+  <style>
+    :root {
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #6B7280;
+      --line: #E5E7EB;
+      --brand: #1E6BFF;
+      --brand-hover: #1557D6;
+      --brand-soft: #EEF4FF;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(17, 24, 39, 0.05), 0 6px 20px rgba(17, 24, 39, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(30, 107, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.on {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .status-pill.off {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 107, 255, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: #CBD5E1;
+      background: #F9FAFB;
+    }
+
+    .btn-soft {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #DFEAFF;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .panel-body {
+      padding: 18px 20px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .search-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      min-width: 210px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-box:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.12);
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .news-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .news-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
+    }
+
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-zh {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .badge-en {
+      background: #F3F4F6;
+      color: #374151;
+    }
+
+    .badge-tag {
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      color: #4B5563;
+    }
+
+    .news-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--ink);
+      line-height: 1.42;
+    }
+
+    .news-summary {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #4B5563;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .news-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover {
+      color: var(--brand);
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .switch-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .switch-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #D1D5DB;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .toggle input:checked + .slider {
+      background: var(--brand);
+    }
+
+    .toggle input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.12);
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .source-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .source-item:hover {
+      background: #F9FAFB;
+    }
+
+    .source-item input {
+      margin-top: 3px;
+      accent-color: var(--brand);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .source-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .source-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #FAFAFC;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill-ok {
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill-err {
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .history-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .history-preview {
+      font-size: 12.5px;
+      color: #4B5563;
+      white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+    }
+
+    .script-box {
+      width: 100%;
+      height: 380px;
+      max-height: 64vh;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.75;
+      font-family: inherit;
+      color: var(--ink);
+      background: #F9FAFB;
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 24px;
+      z-index: 80;
+      background: #111827;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.25);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.ok { background: #065F46; }
+    .toast.err { background: #991B1B; }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-title">杨鑫乾 · 每日 AI 推送助手</div>
+          <div class="brand-sub">自动抓取最新 AI 热点，准点弹窗推送到苹果手机</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="schedulePill" class="status-pill on">
+          <span class="dot"></span>
+          <span id="schedulePillText">定时推送运行中</span>
+        </div>
+        <a href="/mobile" class="btn btn-outline" style="text-decoration:none;">手机版预览</a>
+        <button id="btnFetch" class="btn btn-outline">刷新最新消息</button>
+        <button id="btnPushDigest" class="btn btn-primary">立即推今日精选到手机</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">每日自动推送时间</div>
+        <div id="kpiTime" class="kpi-value">08:30</div>
+        <div id="kpiScheduleState" class="kpi-note">系统定时任务已就绪</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">当前已抓最新消息</div>
+        <div id="kpiCount" class="kpi-value">0 条</div>
+        <div id="kpiFetchedAt" class="kpi-note">等待首次抓取</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已监控 AI 网站</div>
+        <div id="kpiSources" class="kpi-value">0 个</div>
+        <div class="kpi-note">中英文主流 AI 信源实时同步</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">最近一次手机送达</div>
+        <div id="kpiLastPush" class="kpi-value">暂无记录</div>
+        <div id="kpiLastPushTime" class="kpi-note">点击右上角按钮可立即试推</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">今日 AI 最新消息</h2>
+          <span id="listSummary" style="font-size:13px;color:var(--muted);">共 0 条</span>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <div class="chips" id="filterChips">
+              <button class="chip active" data-filter="all">全部</button>
+              <button class="chip" data-filter="zh">中文快讯</button>
+              <button class="chip" data-filter="en">海外一手</button>
+            </div>
+            <input id="searchInput" class="search-box" type="text" placeholder="搜索标题或关键词..." />
+          </div>
+          <div id="newsList" class="news-list">
+            <div class="empty-box">正在加载最新 AI 消息...</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">定时与手机推送设置</h2>
+          </div>
+          <div class="panel-body">
+            <div class="switch-row">
+              <div>
+                <div class="switch-text">开启每日定时推送</div>
+                <div class="switch-sub">每天到点自动抓取并推到苹果手机</div>
+              </div>
+              <label class="toggle">
+                <input id="cfgScheduleEnabled" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">每天推送时间（24 小时制）</label>
+              <div class="row-2">
+                <select id="cfgHour" class="select"></select>
+                <select id="cfgMinute" class="select"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">每次精选推送条数</label>
+              <select id="cfgPushCount" class="select">
+                <option value="3">精简 3 条（最核心热点）</option>
+                <option value="5" selected>标准 5 条（推荐，一眼看完）</option>
+                <option value="8">深度 8 条（选题库更丰富）</option>
+                <option value="10">完整 10 条（全面覆盖）</option>
+              </select>
+            </div>
+
+            <div class="switch-row" style="margin-bottom:16px;">
+              <div>
+                <div class="switch-text">推送优先展示中文消息</div>
+                <div class="switch-sub">中文 AI 热点排在前面，更适合直接口播</div>
+              </div>
+              <label class="toggle">
+                <input id="cfgPreferChinese" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">勾选要抓取的 AI 资讯网站</label>
+              <div id="sourceCheckList" class="source-list"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="cfgBarkKey">苹果手机 Bark 推送密钥</label>
+              <input id="cfgBarkKey" class="input" type="text" placeholder="填入 Bark 里的专属密钥" />
+            </div>
+
+            <button id="btnSaveSettings" class="btn btn-primary" style="width:100%;">保存设置并立即生效</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">最近手机推送记录</h2>
+          </div>
+          <div class="panel-body">
+            <div id="historyList" class="history-list">
+              <div class="empty-box" style="padding:20px 10px;">还没有推送记录</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="scriptModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title">60 秒口播提纲</h3>
+        <button id="btnCloseModal" class="btn btn-outline btn-sm">关闭</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="scriptText" class="script-box" readonly></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCopyScript" class="btn btn-outline">一键复制口播稿</button>
+        <button id="btnPushModalItem" class="btn btn-primary">把这条推到手机</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      config: null,
+      sources: [],
+      news: { fetched_at: null, items: [], source_stats: {} },
+      history: [],
+      schedule: null,
+      filter: "all",
+      query: "",
+      activeItemId: null,
+    };
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + type;
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.className = "toast"; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initTimeSelects() {
+      const hourSel = document.getElementById("cfgHour");
+      const minSel = document.getElementById("cfgMinute");
+      hourSel.innerHTML = "";
+      minSel.innerHTML = "";
+      for (let h = 0; h < 24; h++) {
+        const opt = document.createElement("option");
+        opt.value = h;
+        opt.textContent = String(h).padStart(2, "0") + " 点";
+        hourSel.appendChild(opt);
+      }
+      for (let m = 0; m < 60; m += 5) {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = String(m).padStart(2, "0") + " 分";
+        minSel.appendChild(opt);
+      }
+    }
+
+    function renderHeaderAndKpi() {
+      const cfg = state.config || {};
+      const sch = state.schedule || {};
+      const items = (state.news && state.news.items) || [];
+      const history = state.history || [];
+
+      const timeStr = sch.time_text || `${String(cfg.schedule_hour ?? 8).padStart(2, "0")}:${String(cfg.schedule_minute ?? 30).padStart(2, "0")}`;
+      const pill = document.getElementById("schedulePill");
+      const pillText = document.getElementById("schedulePillText");
+      if (sch.enabled && sch.loaded) {
+        pill.className = "status-pill on";
+        pillText.textContent = `每天 ${timeStr} 自动推到手机`;
+      } else if (sch.enabled) {
+        pill.className = "status-pill off";
+        pillText.textContent = `计划每天 ${timeStr}（待同步）`;
+      } else {
+        pill.className = "status-pill off";
+        pillText.textContent = "每日定时推送已暂停";
+      }
+
+      document.getElementById("kpiTime").textContent = sch.enabled ? `每天 ${timeStr}` : "已暂停";
+      document.getElementById("kpiScheduleState").textContent =
+        sch.enabled && sch.loaded ? "电脑定时任务已生效" : "可在右侧随时开启";
+
+      document.getElementById("kpiCount").textContent = `${items.length} 条`;
+      document.getElementById("kpiFetchedAt").textContent =
+        state.news && state.news.fetched_at ? `更新于 ${state.news.fetched_at}` : "等待首次抓取";
+
+      const enabledCount = (cfg.enabled_sources || []).length;
+      document.getElementById("kpiSources").textContent = `${enabledCount} 个网站`;
+
+      if (history.length > 0) {
+        const last = history[0];
+        document.getElementById("kpiLastPush").textContent = last.ok ? "已送达手机" : "上次推送失败";
+        document.getElementById("kpiLastPushTime").textContent = `${last.time} · ${last.trigger}`;
+      } else {
+        document.getElementById("kpiLastPush").textContent = "暂无记录";
+        document.getElementById("kpiLastPushTime").textContent = "点右上角可立即试推一条";
+      }
+    }
+
+    function renderSettings() {
+      const cfg = state.config || {};
+      document.getElementById("cfgScheduleEnabled").checked = !!cfg.schedule_enabled;
+      document.getElementById("cfgHour").value = String(cfg.schedule_hour ?? 8);
+
+      const minSel = document.getElementById("cfgMinute");
+      const targetMin = Number(cfg.schedule_minute ?? 30);
+      if (![...minSel.options].some(o => Number(o.value) === targetMin)) {
+        const opt = document.createElement("option");
+        opt.value = targetMin;
+        opt.textContent = String(targetMin).padStart(2, "0") + " 分";
+        minSel.appendChild(opt);
+      }
+      minSel.value = String(targetMin);
+
+      document.getElementById("cfgPushCount").value = String(cfg.push_count ?? 5);
+      document.getElementById("cfgPreferChinese").checked = !!cfg.prefer_chinese;
+      document.getElementById("cfgBarkKey").value = cfg.bark_key || "";
+
+      const enabledSet = new Set(cfg.enabled_sources || []);
+      const box = document.getElementById("sourceCheckList");
+      box.innerHTML = state.sources.map(src => {
+        const checked = enabledSet.has(src.id) ? "checked" : "";
+        const badgeCls = src.lang === "zh" ? "badge-zh" : "badge-en";
+        return `
+          <label class="source-item">
+            <input type="checkbox" class="src-chk" value="${escapeHtml(src.id)}" ${checked} />
+            <div>
+              <div class="source-name">
+                <span>${escapeHtml(src.name)}</span>
+                <span class="badge ${badgeCls}">${escapeHtml(src.category)}</span>
+              </div>
+              <div class="source-desc">${escapeHtml(src.desc)}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderNews() {
+      const items = (state.news && state.news.items) || [];
+      const q = state.query.trim().toLowerCase();
+      const filtered = items.filter(it => {
+        if (state.filter === "zh" && it.lang !== "zh") return false;
+        if (state.filter === "en" && it.lang !== "en") return false;
+        if (q) {
+          const hay = `${it.title} ${it.summary} ${it.source_name} ${it.tag}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("listSummary").textContent = `显示 ${filtered.length} / 共 ${items.length} 条`;
+      const container = document.getElementById("newsList");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-box">当前筛选条件下没有消息，试试切换分类或点右上角「刷新最新消息」。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const badgeCls = it.lang === "zh" ? "badge-zh" : "badge-en";
+        return `
+          <article class="news-card">
+            <div class="news-meta">
+              <span class="badge ${badgeCls}">${escapeHtml(it.source_name)}</span>
+              ${it.tag ? `<span class="badge badge-tag">${escapeHtml(it.tag)}</span>` : ""}
+              <span>${escapeHtml(it.published_at)}</span>
+            </div>
+            <h3 class="news-title">${escapeHtml(it.title)}</h3>
+            <p class="news-summary">${escapeHtml(it.summary)}</p>
+            <div class="news-actions">
+              <button class="btn btn-soft btn-sm" onclick="copyQuickScript('${escapeHtml(it.id)}', this)">一键复制口播</button>
+              <button class="btn btn-outline btn-sm" onclick="openScriptModal('${escapeHtml(it.id)}')">查看口播提纲</button>
+              <button class="btn btn-outline btn-sm" onclick="pushSingle('${escapeHtml(it.id)}', this)">单条推到手机</button>
+              <a class="link-btn" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyList");
+      if (!state.history || !state.history.length) {
+        box.innerHTML = `<div class="empty-box" style="padding:20px 10px;">还没有推送记录</div>`;
+        return;
+      }
+      box.innerHTML = state.history.slice(0, 8).map(h => `
+        <div class="history-item">
+          <div class="history-top">
+            <span>${escapeHtml(h.time)} · ${escapeHtml(h.trigger || "")}</span>
+            <span class="${h.ok ? "pill-ok" : "pill-err"}">${h.ok ? "已送达" : "失败"}</span>
+          </div>
+          <div class="history-title">${escapeHtml(h.title)}</div>
+          <div class="history-preview">${escapeHtml(h.preview)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      if (!data.ok) return;
+      state.config = data.config;
+      state.sources = data.sources;
+      state.news = data.news;
+      state.history = data.history;
+      state.schedule = data.schedule;
+      renderHeaderAndKpi();
+      renderSettings();
+      renderNews();
+      renderHistory();
+    }
+
+    async function refreshNews() {
+      const btn = document.getElementById("btnFetch");
+      btn.disabled = true;
+      btn.textContent = "正在抓取...";
+      try {
+        const res = await fetch("/api/fetch", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          state.news = data.news;
+          renderHeaderAndKpi();
+          renderNews();
+          showToast(`已抓到 ${data.news.items.length} 条最新 AI 消息`, "ok");
+        } else {
+          showToast(data.message || "抓取失败", "err");
+        }
+      } catch (e) {
+        showToast("抓取异常，请稍后重试", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "刷新最新消息";
+      }
+    }
+
+    async function pushDigest() {
+      const btn = document.getElementById("btnPushDigest");
+      btn.disabled = true;
+      btn.textContent = "正在推到手机...";
+      try {
+        const res = await fetch("/api/push/digest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh: false }),
+        });
+        const data = await res.json();
+        if (data.history) state.history = data.history;
+        if (data.news) state.news = data.news;
+        renderHeaderAndKpi();
+        renderHistory();
+        showToast(data.message || (data.ok ? "已推送到苹果手机" : "推送失败"), data.ok ? "ok" : "err");
+      } catch (e) {
+        showToast("推送请求失败", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "立即推今日精选到手机";
+      }
+    }
+
+    async function pushSingle(id, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "推送中...";
+      }
+      try {
+        const res = await fetch("/api/push/item", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        const data = await res.json();
+        if (data.history) state.history = data.history;
+        renderHeaderAndKpi();
+        renderHistory();
+        showToast(data.message || (data.ok ? "已推到手机" : "推送失败"), data.ok ? "ok" : "err");
+      } catch (e) {
+        showToast("推送失败，请稍后再试", "err");
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = "单条推到手机";
+        }
+      }
+    }
+
+    async function copyQuickScript(id, btnEl) {
+      const oldText = btnEl ? btnEl.textContent : "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "复制中...";
+      }
+      try {
+        const res = await fetch("/api/script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast("获取口播提纲失败", "err");
+          return;
+        }
+        const text = data.script.full_script;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (e) {}
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        showToast("已一键复制 60 秒口播提纲", "ok");
+        if (btnEl) {
+          btnEl.textContent = "已复制";
+          setTimeout(() => { btnEl.textContent = oldText; btnEl.disabled = false; }, 1400);
+          return;
+        }
+      } catch (e) {
+        showToast("复制失败，请稍后重试", "err");
+      }
+      if (btnEl) {
+        btnEl.textContent = oldText;
+        btnEl.disabled = false;
+      }
+    }
+
+    async function openScriptModal(id) {
+      state.activeItemId = id;
+      const res = await fetch("/api/script", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast("生成提纲失败", "err");
+        return;
+      }
+      document.getElementById("modalTitle").textContent = "60 秒口播提纲";
+      document.getElementById("scriptText").value = data.script.full_script;
+      document.getElementById("scriptModal").classList.add("open");
+    }
+
+    async function saveSettings() {
+      const btn = document.getElementById("btnSaveSettings");
+      const enabledSources = [...document.querySelectorAll(".src-chk:checked")].map(el => el.value);
+      if (!enabledSources.length) {
+        showToast("至少需要勾选 1 个 AI 网站", "err");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "保存中...";
+      try {
+        const payload = {
+          schedule_enabled: document.getElementById("cfgScheduleEnabled").checked,
+          schedule_hour: Number(document.getElementById("cfgHour").value),
+          schedule_minute: Number(document.getElementById("cfgMinute").value),
+          push_count: Number(document.getElementById("cfgPushCount").value),
+          prefer_chinese: document.getElementById("cfgPreferChinese").checked,
+          bark_key: document.getElementById("cfgBarkKey").value.trim(),
+          enabled_sources: enabledSources,
+        };
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.config = data.config;
+          state.schedule = data.schedule;
+          renderHeaderAndKpi();
+          showToast(data.schedule && data.schedule.message ? data.schedule.message : "设置已保存", "ok");
+        } else {
+          showToast(data.message || "保存失败", "err");
+        }
+      } catch (e) {
+        showToast("保存失败", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "保存设置并立即生效";
+      }
+    }
+
+    document.getElementById("btnFetch").addEventListener("click", refreshNews);
+    document.getElementById("btnPushDigest").addEventListener("click", pushDigest);
+    document.getElementById("btnSaveSettings").addEventListener("click", saveSettings);
+
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderNews();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderNews();
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      document.getElementById("scriptModal").classList.remove("open");
+    });
+
+    document.getElementById("scriptModal").addEventListener("click", (e) => {
+      if (e.target.id === "scriptModal") {
+        document.getElementById("scriptModal").classList.remove("open");
+      }
+    });
+
+    document.getElementById("btnCopyScript").addEventListener("click", async () => {
+      const text = document.getElementById("scriptText").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("口播稿已复制，可以直接粘贴到提词器", "ok");
+      } catch (e) {
+        document.getElementById("scriptText").select();
+        document.execCommand("copy");
+        showToast("口播稿已复制", "ok");
+      }
+    });
+
+    document.getElementById("btnPushModalItem").addEventListener("click", async () => {
+      if (!state.activeItemId) return;
+      await pushSingle(state.activeItemId, document.getElementById("btnPushModalItem"));
+    });
+
+    initTimeSelects();
+    loadState();
+  </script>
+</body>
+</html>

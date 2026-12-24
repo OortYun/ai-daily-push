@@ -1,0 +1,38 @@
+name: 每日定时抓取AI资讯并推到手机
+
+on:
+  schedule:
+    # 每天北京时间 08:30（对应世界标准时间 00:30）自动运行
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 准备运行环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 抓取最新AI资讯、更新手机页面并推送Bark
+        env:
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          BARK_GROUP: 每日AI速递
+          PUSH_COUNT: '5'
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python3 run_cloud_daily.py
+
+      - name: 保存今日最新数据到手机页面
+        run: |
+          git config user.name "AI Daily Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/data.json
+          git diff --staged --quiet || git commit -m "更新每日AI资讯 $(date -u +'%Y-%m-%d')"
+          git push
