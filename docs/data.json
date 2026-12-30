@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30 21:49:35",
-  "built_at": "2026-12-30 21:49",
+  "updated_at": "2026-12-30 21:51:27",
+  "built_at": "2026-12-30 21:51",
   "count": 12,
   "llm": {
     "used_llm": false,
     "model": null,
-    "note": "openai/gpt-4.1-mini: Expecting value: line 1 column 1 (char 0); openai/gpt-4o-mini: Expecting value: line 1 column 1 (char 0)"
+    "note": "openai/gpt-4.1-mini: non-JSON (status=200, ct=text/plain, preview='OK'): Expecting value: line 1 column 1 (char 0); openai/gpt-4o-mini: non-JSON (status=200, ct=text/plain, preview='OK'): Expecting value: line 1 column 1 (char 0); openai/gpt-4o: non-JSON (status=200, ct=text/plain, preview='OK'): Expecting value: line 1 column 1 (char 0)"
   },
   "items": [
     {
@@ -49,26 +49,6 @@
       "polished_by_ai": false
     },
     {
-      "id": "gnews_zh_musk_ai_ae86f166f475",
-      "source_id": "gnews_zh_musk_ai",
-      "source_name": "金十数据",
-      "media_name": "金十数据",
-      "lang": "zh",
-      "category": "硅谷掌门",
-      "leader_id": "elon_musk",
-      "leader_name": "埃隆·马斯克",
-      "leader_title": "xAI / 特斯拉创始人",
-      "leader_group": "硅谷掌门",
-      "tag": "xAI / 特斯拉创始人",
-      "title": "马斯克否认享受英伟达芯片折扣：我们和其他客户付的钱一样",
-      "core_quote": "马斯克否认享受英伟达芯片折扣：我们和其他客户付的钱一样",
-      "summary": "马斯克否认享受英伟达芯片折扣：我们和其他客户付的钱一样-市场参考 金十数据",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE14OWl6WTNxZnY3X3ZuZmdOZHpnMFlfTGJZbjNlZnN3dXY4XzVZcnotdWdwTTlGYnRZSFl5a1ZtQlpCUWNYMlRNeUJMZUREdUE?oc=5",
-      "published_at": "12-30 00:06",
-      "oral_script": "站在 AI 最前线的xAI / 特斯拉创始人埃隆·马斯克，刚刚说了一句大实话。\n\n他原话的核心意思非常直接：马斯克否认享受英伟达芯片折扣：我们和其他客户付的钱一样。他还补充提到，马斯克否认享受英伟达芯片折扣：我们和其他客户付的钱一样-市场参考 金十数据用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完埃隆·马斯克这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
-      "polished_by_ai": false
-    },
-    {
       "id": "gnews_zh_godfathers_c5c33a8bf333",
       "source_id": "gnews_zh_godfathers",
       "source_name": "eu.36kr.com",
@@ -86,6 +66,26 @@
       "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5tNE1fLUN3amw1TU1udnBXM1VLeGQ0MEVNVkNMRGdJR2JjYnZaR19YQUJ4dHFXaDdEeEdjeUlJaS1rMk5pR0Y0dm9YRVloYjdXTTZz?oc=5",
       "published_at": "12-29 20:44",
       "oral_script": "普通人接下来怎么不被 AI 甩开？AI 教父 · 诺贝尔物理学奖得主杰弗里·辛顿刚刚给出了最新判断。\n\n他原话的核心意思非常直接：AI教父辛顿最新预判2027年或迎AI版切尔诺贝利时刻 我们不是开发软件而是养育外星生命。他还补充提到，AI教父辛顿最新预判2027年或迎AI版切尔诺贝利时刻 我们不是开发软件而是养育外星生命 eu.36kr.com用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完杰弗里·辛顿这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
+      "polished_by_ai": false
+    },
+    {
+      "id": "gnews_zh_china_75dc660fcc12",
+      "source_id": "gnews_zh_china",
+      "source_name": "QQ News",
+      "media_name": "QQ News",
+      "lang": "zh",
+      "category": "国内顶流",
+      "leader_id": "kai_fu_lee",
+      "leader_name": "李开复",
+      "leader_title": "零一万物 CEO · 创新工场董事长",
+      "leader_group": "国内顶流",
+      "tag": "零一万物 CEO · 创新工场董事长",
+      "title": "李开复《华尔街日报》专栏：中国在全球AI竞跑中的优势",
+      "core_quote": "李开复《华尔街日报》专栏：中国在全球AI竞跑中的优势",
+      "summary": "李开复《华尔街日报》专栏：中国在全球AI竞跑中的优势 QQ News",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9PYy03NzhtLS1uUGhNVUllUkVjcDdmbnhzNTA2bVk2TXZMZ2t6bDRERjFWVkt2X2k2YTFVRGUzVndHbnhLUGwyVnpTYmpKOFNVSlVBVkpR?oc=5",
+      "published_at": "12-29 18:06",
+      "oral_script": "AI 圈最顶流的人物之一——零一万物 CEO · 创新工场董事长李开复，刚刚发声了。\n\n他原话的核心意思非常直接：李开复《华尔街日报》专栏：中国在全球AI竞跑中的优势。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完李开复这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
       "polished_by_ai": false
     },
     {
@@ -129,26 +129,6 @@
       "polished_by_ai": false
     },
     {
-      "id": "gnews_zh_musk_ai_ac4931d5bcc5",
-      "source_id": "gnews_zh_musk_ai",
-      "source_name": "新浪财经",
-      "media_name": "新浪财经",
-      "lang": "zh",
-      "category": "硅谷掌门",
-      "leader_id": "elon_musk",
-      "leader_name": "埃隆·马斯克",
-      "leader_title": "xAI / 特斯拉创始人",
-      "leader_group": "硅谷掌门",
-      "tag": "xAI / 特斯拉创始人",
-      "title": "马斯克反驳“赢家通吃”论，称光速限制将催生海量AI超级智能",
-      "core_quote": "马斯克反驳“赢家通吃”论，称光速限制将催生海量AI超级智能",
-      "summary": "马斯克反驳“赢家通吃”论，称光速限制将催生海量AI超级智能 新浪财经",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBmQjNQYzlUcTNRV2RQdWZ2R1UwUkxZS2xuRlo1aTJwQ2J3bE8yS1hleWpweVpudGlmX0hIZHhXWWx5M0g5Umg2emZ2aE40dUhDMXlycHNpY1pwbzVvMy1rVTNEY3VRdXMteXA4VHkwVDhpa2E3OC1jUkhSS2RkMnM?oc=5",
-      "published_at": "12-29 12:21",
-      "oral_script": "AI 圈最顶流的人物之一——xAI / 特斯拉创始人埃隆·马斯克，刚刚发声了。\n\n他原话的核心意思非常直接：马斯克反驳“赢家通吃”论，称光速限制将催生海量AI超级智能。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完埃隆·马斯克这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
-      "polished_by_ai": false
-    },
-    {
       "id": "gnews_zh_godfathers_2383886bf2ab",
       "source_id": "gnews_zh_godfathers",
       "source_name": "世界新聞網",
@@ -166,26 +146,6 @@
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE95S2ZrWEcxQjdXLXU2c3BnX2wxUzlyVmxjX0VQSVVvWThfMHppb1p5SVpaWnVmUlVFcDF3aVpGNENCcUw0YXFCUXRUdWZTVklyWjJ4MVNJOGVKNTl6WXl1d2ZKN2hJNEF2ZVHSAWdBVV95cUxNX1lUUnNJZmNxd244SnJOeDZTYTd0bFNJdFFNN2xFZGVVWlhoemJPc3puNXdQa3c2anc2Szl5cHhPNTh1dV96ZlpLNW5jODF1dGg2d3UwM3UwN1ZkdjdTUXlBZXhTRzRn?oc=5",
       "published_at": "12-29 02:57",
       "oral_script": "AI 教父 · 诺贝尔物理学奖得主杰弗里·辛顿刚刚放出一句非常扎心的警告，听完真的让人背脊发凉。\n\n他原话的核心意思非常直接：AI教父辛頓警告：AI失控恐釀災 籲比照藥品加強監管。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完杰弗里·辛顿这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
-      "polished_by_ai": false
-    },
-    {
-      "id": "gnews_zh_musk_ai_9e945a3dc3ff",
-      "source_id": "gnews_zh_musk_ai",
-      "source_name": "Pasquale Pillitteri",
-      "media_name": "Pasquale Pillitteri",
-      "lang": "zh",
-      "category": "硅谷掌门",
-      "leader_id": "elon_musk",
-      "leader_name": "埃隆·马斯克",
-      "leader_title": "xAI / 特斯拉创始人",
-      "leader_group": "硅谷掌门",
-      "tag": "xAI / 特斯拉创始人",
-      "title": "SpaceX用C++重写Grok训练软件，马斯克称3.6万亿参数模型只需约20天",
-      "core_quote": "SpaceX用C++重写Grok训练软件，马斯克称3.6万亿参数模型只需约20天",
-      "summary": "SpaceX用C++重写Grok训练软件，马斯克称3.6万亿参数模型只需约20天 Pasquale Pillitteri",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRURyYjVqamM1NkhrWDZZNDgwWldUNVNNYWtYZFlyQXRtc1BlNUVlTzlkUC1lZGFVNUhDRTZuYjJPNnl5OUc2ZHZGUHBPZldDbWxNYVBsM3VGLXF6cHNkN0FUTWU0OFZvcnJHOGRZY3FYMnJPNmppVXE3SF9NS1ZOd0tYNGR6ZF9ZWEo4RDdhQm5uanVnQkVCYQ?oc=5",
-      "published_at": "12-28 23:35",
-      "oral_script": "站在 AI 最前线的xAI / 特斯拉创始人埃隆·马斯克，刚刚说了一句大实话。\n\n他原话的核心意思非常直接：SpaceX用C++重写Grok训练软件，马斯克称3.6万亿参数模型只需约20天。他还补充提到，SpaceX用C++重写Grok训练软件，马斯克称3.6万亿参数模型只需约20天 Pasquale Pillitteri用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完埃隆·马斯克这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
       "polished_by_ai": false
     },
     {
@@ -246,6 +206,46 @@
       "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5sZElMcTRCRXE0MmtmTENnOWU3R3ZjOW5Kc0lRU0JmeVhMXzEwR3kxWGtsRjU4QUQzc05nUGFTa1NOMlNlU20yYk1nd0tMNVp6UVE?oc=5",
       "published_at": "12-28 15:38",
       "oral_script": "站在 AI 最前线的Anthropic CEO达里奥·阿莫迪，刚刚说了一句大实话。\n\n他原话的核心意思非常直接：Anthropic CEO阿莫代伊专访：必须保持对华AI领先，芯片出口是为谈判攒筹码。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完达里奥·阿莫迪这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
+      "polished_by_ai": false
+    },
+    {
+      "id": "gnews_zh_china_32cde09b555f",
+      "source_id": "gnews_zh_china",
+      "source_name": "证券之星",
+      "media_name": "证券之星",
+      "lang": "zh",
+      "category": "国内顶流",
+      "leader_id": "wang_xingxing",
+      "leader_name": "王兴兴",
+      "leader_title": "宇树科技创始人",
+      "leader_group": "国内顶流",
+      "tag": "宇树科技创始人",
+      "title": "王兴兴的2026：穿过具身智能的迷雾-证券之星",
+      "core_quote": "王兴兴的2026：穿过具身智能的迷雾-证券之星",
+      "summary": "王兴兴的2026：穿过具身智能的迷雾-证券之星 证券之星",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5nYS0zcDd6eEF2azQyWjNjRUd6Zm5TUHVHcUIwaVVHcXl6RFExREhwN1g0d0FKNXhFblUwa3p0WkFEd3IzbDM0NHFLXzFRREZLRTRiR0ZBVzNSQXQ5NHc?oc=5",
+      "published_at": "12-28 13:17",
+      "oral_script": "AI 圈最顶流的人物之一——宇树科技创始人王兴兴，刚刚发声了。\n\n他原话的核心意思非常直接：王兴兴的2026：穿过具身智能的迷雾-证券之星。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完王兴兴这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
+      "polished_by_ai": false
+    },
+    {
+      "id": "gnews_zh_china_22da24a8b686",
+      "source_id": "gnews_zh_china",
+      "source_name": "野马财经",
+      "media_name": "野马财经",
+      "lang": "zh",
+      "category": "国内顶流",
+      "leader_id": "liang_wenfeng",
+      "leader_name": "梁文锋",
+      "leader_title": "DeepSeek 创始人",
+      "leader_group": "国内顶流",
+      "tag": "DeepSeek 创始人",
+      "title": "DeepSeek向普通用户收费，梁文锋也扛不住免费对话了",
+      "core_quote": "DeepSeek向普通用户收费，梁文锋也扛不住免费对话了",
+      "summary": "DeepSeek向普通用户收费，梁文锋也扛不住免费对话了 野马财经",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBnY09tSVVtbTY4Y25RbTY3d214T2pmbFNKR2JvOG1TeVhtWXlCam9ZV0VrZ1paRjhkUGUyRGowTUt5SDUxNTFVcnk1dVlMUlA4eDF2ZEVhanJrSG1Selo0eVBR?oc=5",
+      "published_at": "12-28 10:49",
+      "oral_script": "AI 圈最顶流的人物之一——DeepSeek 创始人梁文锋，刚刚发声了。\n\n他原话的核心意思非常直接：DeepSeek向普通用户收费，梁文锋也扛不住免费对话了。用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。\n\n听完梁文锋这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。",
       "polished_by_ai": false
     }
   ]
