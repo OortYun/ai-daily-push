@@ -120,7 +120,7 @@ class TestAITitansBarkPusher(unittest.TestCase):
                 "oral_script": "【开场】OpenAI掌门人萨姆·奥特曼刚刚放话，说AI监管不能光踩刹车，必须既管住风险又放开创新。说白了，未来几年AI只会越跑越快，谁先学会把AI当成自己的效率杠杆，谁就能吃下这波红利。你觉得AI现在该严管还是放开跑？评论区聊聊。",
             }
         ]
-        with patch.dict("os.environ", {"GITHUB_TOKEN": "fake_tok"}), \
+        with patch.dict("os.environ", {"LLM_API_KEY": "fake_tok"}), \
              patch.object(script_writer, "_call_chat_completion", return_value=(fake_llm_selected, None)):
             out2, meta2 = script_writer.polish_leader_items(raw_items, max_items=5)
             self.assertTrue(meta2["used_llm"])

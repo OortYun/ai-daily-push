@@ -1,7 +1,8 @@
 """Turn top AI leader quotes into direct-to-camera Chinese short-video oral scripts.
 
-Uses GitHub Models (free inside GitHub Actions via GITHUB_TOKEN with `models: read`)
-or any OpenAI-compatible endpoint when configured, with deterministic fallback.
+Supports any OpenAI-compatible LLM endpoint (DeepSeek, Gemini OpenAI-compat, OpenAI,
+SiliconFlow, Zhipu, etc.) via optional `LLM_API_KEY` + `LLM_API_URL` + `LLM_MODEL`
+secrets, with a clean, varied, teleprompter-ready Chinese writer as zero-key default.
 """
 import json
 import os
@@ -14,8 +15,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from fetcher import build_oral_script
 
 SSL_CTX = ssl.create_default_context()
-DEFAULT_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
-DEFAULT_MODEL_CANDIDATES = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "openai/gpt-4o"]
+DEFAULT_MODELS_ENDPOINT = "https://api.deepseek.com/chat/completions"
+DEFAULT_MODEL_CANDIDATES = ["deepseek-chat"]
 
 SYSTEM_PROMPT = """你是一位专门帮 20 出头的短视频创作者「杨鑫乾」写爆款 AI 观点口播稿的资深编导。
 你的任务是从候选素材中，**严格筛选并加工**出「AI 行业最顶流人物最新说过的、有洞察力的 AI 观点」，并直接写成**可以贴进提词器张嘴开拍的中文口播稿**。
@@ -162,7 +163,6 @@ def polish_leader_items(
 
     api_key = (
         os.environ.get("LLM_API_KEY", "").strip()
-        or os.environ.get("GITHUB_TOKEN", "").strip()
         or os.environ.get("OPENAI_API_KEY", "").strip()
     )
     endpoint = os.environ.get("LLM_API_URL", DEFAULT_MODELS_ENDPOINT).strip() or DEFAULT_MODELS_ENDPOINT

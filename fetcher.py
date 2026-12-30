@@ -310,14 +310,16 @@ def _parse_rss_or_atom(meta: Dict[str, Any]) -> List[Dict[str, Any]]:
             raw_desc = node.findtext("description") or ""
             desc = clean_text(raw_desc, max_len=200)
             if is_gnews:
-                # Google News RSS description often repeats title + source name
+                # Google News RSS description usually repeats title + media domain
                 desc_clean, desc_media = split_media_suffix(desc)
                 if not media and desc_media:
                     media = desc_media
-                if desc_clean and desc_clean.lower() != title.lower():
+                t_norm = re.sub(r"[\W_]+", "", title.lower())
+                d_norm = re.sub(r"[\W_]+", "", desc_clean.lower())
+                if desc_clean and d_norm and not d_norm.startswith(t_norm[:14]) and not t_norm.startswith(d_norm[:14]):
                     desc = desc_clean
                 else:
-                    desc = title
+                    desc = ""
             pub = node.findtext("pubDate") or node.findtext("{http://purl.org/dc/elements/1.1/}date")
             if not title or not link:
                 continue
@@ -405,8 +407,8 @@ def _is_same_topic(item_a: Dict[str, Any], item_b: Dict[str, Any]) -> bool:
     return False
 
 
-def _recency_score(item: Dict[str, Any], now_ts: float, prefer_chinese: bool) -> Tuple[int, int, float]:
-    """Rank freshest quotes first, giving strong preference to Chinese & within 72h."""
+def _recency_score(item: Dict[str, Any], now_ts: float, prefer_chinese: bool) -> Tuple[int, int, int, float]:
+    """Rank freshest high-insight quotes first (demoting trivial denials/PR disputes)."""
     age_hours = max(0.0, (now_ts - float(item.get("published_ts", 0))) / 3600.0)
     if age_hours <= 48:
         freshness_bucket = 0
@@ -415,7 +417,10 @@ def _recency_score(item: Dict[str, Any], now_ts: float, prefer_chinese: bool) ->
     else:
         freshness_bucket = 2
     lang_rank = 0 if (not prefer_chinese or item.get("lang") == "zh") else 1
-    return (freshness_bucket, lang_rank, -float(item.get("published_ts", 0)))
+    title = item.get("title", "")
+    # Demote minor pricing/discount denials below substantive AI predictions & warnings
+    substance_rank = 1 if any(w in title for w in ("折扣", "付的钱一样", "否认享受")) else 0
+    return (freshness_bucket, lang_rank, substance_rank, -float(item.get("published_ts", 0)))
 
 
 def fetch_all_news(enabled_sources: List[str], prefer_chinese: bool = True) -> Dict[str, Any]:
@@ -468,51 +473,187 @@ def fetch_all_news(enabled_sources: List[str], prefer_chinese: bool = True) -> D
     return payload
 
 
-def _extract_quote_core(title: str, leader_name: str) -> str:
-    """Pull out the spoken statement after colon/verb if present."""
-    for sep in ("：", ":"):
-        if sep in title:
-            left, right = title.split(sep, 1)
-            if len(right.strip()) >= 8:
-                return right.strip()
-    return title.strip()
+def _normalize_chinese_quote(text: str) -> str:
+    """Clean awkward news-headline spacing/quotes so teleprompter reading feels natural."""
+    s = (text or "").strip()
+    # Fix backwards paired quotes like ”双重使命“ -> “双重使命”
+    s = re.sub(r"”([^“”]{1,30})“", r"“\1”", s)
+    # Turn headline clause breaks (two substantial phrases separated by space) into a comma,
+    # while collapsing stray intra-word spaces (like "AI监管 机构" -> "AI监管机构").
+    parts = [p.strip() for p in re.split(r"\s{1,}", s) if p.strip()]
+    if len(parts) > 1:
+        rebuilt = parts[0]
+        for nxt in parts[1:]:
+            prev_is_ascii = bool(re.search(r"[A-Za-z0-9]$", rebuilt))
+            nxt_is_ascii = bool(re.match(r"^[A-Za-z0-9]", nxt))
+            if prev_is_ascii and nxt_is_ascii:
+                rebuilt += " " + nxt
+            elif len(rebuilt.split("，")[-1]) >= 8 and len(nxt) >= 7:
+                rebuilt += "，" + nxt
+            elif prev_is_ascii or nxt_is_ascii:
+                rebuilt += " " + nxt
+            else:
+                rebuilt += nxt
+        s = rebuilt
+    return s.strip(" ：:，,。")
+
+
+def _extract_quote_core(title: str, item: Optional[Dict[str, Any]] = None) -> str:
+    """Strip redundant '某CEO某人表示：' prefix so the spoken line doesn't repeat the speaker."""
+    raw = (title or "").strip()
+    # 1) Speaker-colon pattern: only drop left side if it is short speaker attribution (e.g. "奥尔特曼：")
+    for sep in ("：", ": "):
+        if sep in raw:
+            left, right = raw.split(sep, 1)
+            left_s, right_s = left.strip(), right.strip()
+            if len(right_s) >= 8 and len(left_s) <= 14 and not any(w in left_s for w in ("否认", "反驳", "质疑")):
+                return _normalize_chinese_quote(right_s)
+
+    # 2) Strip leading leader title + alias + speech verb (e.g. "微软AI CEO苏莱曼预判...")
+    cleaned = raw
+    aliases: List[str] = []
+    if item:
+        for leader in AI_LEADERS:
+            if leader["id"] == item.get("leader_id"):
+                aliases = sorted(leader["aliases"], key=len, reverse=True)
+                break
+        if item.get("leader_name"):
+            aliases.append(item["leader_name"])
+
+    if aliases:
+        alias_pat = "|".join(re.escape(a) for a in aliases if a)
+        verb_pat = r"(?:最新)?(?:预判|预言|预测|警告|预警|警示|放话|表示|称|坦言|直言|回应|炮轰|呼吁|提议|强调|断言|谈|揭秘)"
+        m = re.match(
+            rf"^[^，,。]{{0,20}}?(?:{alias_pat})[^，,。]{{0,10}}?{verb_pat}[：:\s，,]*(.+)$",
+            cleaned,
+            flags=re.I,
+        )
+        if m and len(m.group(1).strip()) >= 8:
+            cleaned = m.group(1).strip()
+
+    return _normalize_chinese_quote(cleaned)
+
+
+def _classify_theme(text: str) -> str:
+    if any(w in text for w in ("灾难", "切尔诺贝利", "末日", "失控", "风险", "危机", "警告", "预警", "警示", "外星生命")):
+        return "risk"
+    if any(w in text for w in ("监管", "政府", "立法", "政策", "双重使命", "国会")):
+        return "regulation"
+    if any(w in text for w in ("转型", "淘汰", "出局", "就业", "饭碗", "人的黄金时代", "打工人", "岗位", "智能体")):
+        return "work"
+    if any(w in text for w in ("开源", "开放权重", "算力", "芯片", "模型", "商品化", "基准", "硬件", "光速")):
+        return "tech"
+    if any(w in text for w in ("2027", "趋势", "预判", "预言", "机器人", "未来", "超级智能", "AGI")):
+        return "future"
+    return "general"
 
 
 def build_oral_script(item: Dict[str, Any]) -> Dict[str, str]:
-    """Deterministic fallback that turns a top AI leader's quote into ready-to-read spoken Chinese."""
+    """Turn a top AI leader's quote into a punchy, natural, teleprompter-ready Chinese oral script."""
     title = item.get("title", "").strip()
     summary = item.get("summary", "").strip()
     leader_name = item.get("leader_name", "AI 行业顶流").strip()
     leader_title = item.get("leader_title", "AI 领军人物").strip()
-    core = item.get("core_quote") or _extract_quote_core(title, leader_name)
-    is_en = item.get("lang") == "en"
+    # Keep title concise for speaking aloud
+    short_role = leader_title.split("·")[0].strip() if "·" in leader_title else leader_title
+    core = _extract_quote_core(title, item=item)
+    theme = _classify_theme(f"{title} {core}")
+    variant = int(hashlib.md5(f"{leader_name}|{title}".encode("utf-8")).hexdigest()[:4], 16)
 
-    if any(w in title for w in ("警告", "预警", "警示", "灾难", "风险", "末日", "淘汰", "出局", "危机")):
-        hook = f"{leader_title}{leader_name}刚刚放出一句非常扎心的警告，听完真的让人背脊发凉。"
-    elif any(w in title for w in ("预言", "预判", "未来", "2027", "趋势", "时代")):
-        hook = f"普通人接下来怎么不被 AI 甩开？{leader_title}{leader_name}刚刚给出了最新判断。"
-    elif any(w in title for w in ("开源", "芯片", "算力", "模型", "智能体")):
-        hook = f"站在 AI 最前线的{leader_title}{leader_name}，刚刚说了一句大实话。"
-    else:
-        hook = f"AI 圈最顶流的人物之一——{leader_title}{leader_name}，刚刚发声了。"
+    hooks = {
+        "risk": [
+            f"刚看到{short_role}{leader_name}放出的一句狠话，听完真的让人背脊发凉。",
+            f"连站在金字塔尖的{short_role}{leader_name}都坐不住了，他刚刚发出了一条重磅警告。",
+        ],
+        "regulation": [
+            f"AI 接下来到底该踩刹车还是踩油门？{short_role}{leader_name}刚刚亮出了底牌。",
+            f"{short_role}{leader_name}刚刚就 AI 规则公开发声，这句话信息量非常大。",
+        ],
+        "work": [
+            f"如果你还觉得 AI 离自己很远，一定要听听{short_role}{leader_name}刚刚说的这句大实话。",
+            f"普通人和企业接下来怎么不被淘汰？{short_role}{leader_name}刚把窗户纸直接捅破了。",
+        ],
+        "tech": [
+            f"别光看 AI 表面热闹了，{short_role}{leader_name}刚刚点破了行业最核心的底层真相。",
+            f"{short_role}{leader_name}刚扔出一个重磅观点，直接给整个 AI 圈泼了一盆清醒水。",
+        ],
+        "future": [
+            f"明年 AI 会把世界改成什么样？{short_role}{leader_name}刚刚给出了最新判断。",
+            f"站在行业最前线的{short_role}{leader_name}刚放出最新预测，听完你就知道风往哪吹了。",
+        ],
+        "general": [
+            f"AI 行业最顶流的人物之一，{short_role}{leader_name}刚刚公开发声了。",
+            f"今天必须把{short_role}{leader_name}刚说的这句话分享给你，特别值得反复品。",
+        ],
+    }
 
-    if is_en:
-        body = (
-            f"他最新表达的核心意思是：{core}。"
-            f"说白了，站在最顶层造 AI 的这些人，看到的从来不是眼前的热闹，而是未来一两年直接影响我们每个人饭碗和机会的底层变化。"
-        )
-    else:
-        detail = ""
-        if summary and summary != title and len(summary) > len(title) + 8:
-            detail = f"他还补充提到，{summary}"
-        body = (
-            f"他原话的核心意思非常直接：{core}。{detail}"
-            f"用大白话翻译一下，就是以后光会追热点、当工具人已经不够了，真正值钱的是提前看懂大方向、学会让 AI 替你放大结果的人。"
-        )
+    insights = {
+        "risk": [
+            "这话最值得警惕的地方在于，说它的人不是外面蹭热度的博主，而是亲手推动这场技术革命的顶级人物。当造工具的人都在反复提醒失控边界，说明 AI 进化的速度已经远远跑在了普通人的认知前面。",
+            "你想想，连最懂底层原理的顶尖大佬都在敲警钟，说明 AI 早就不是陪你聊天的玩具了。我们既没必要恐慌，但也绝不能继续装看不见。",
+        ],
+        "regulation": [
+            "把这句话翻译成大白话就是：全球巨头和监管正在重新划定起跑线，既要防住失控风险，又不想丢掉技术红利。未来几年，懂规则、会借势用 AI 干活的人，优势会越来越大。",
+            "说白了，顶流掌门人都在抢话语权，背后拼的是下一阶段谁能定义 AI 怎么落地。对我们普通人来说，看懂大方向，才知道该把时间押在哪些真能长期吃香的技能上。",
+        ],
+        "work": [
+            "话虽然扎心，但这就是正在发生的现实。AI 真正先替代的，从来不是某个岗位名字，而是那些只做重复搬运、不肯升级工作方式的人；反过来，能把 AI 变成自己杠杆的人，效率直接翻倍。",
+            "换句人话说，接下来最吃香的不是比谁加班狠，而是比谁能把 AI 嵌进自己的日常工作流里，把过去半天的活压缩到十分钟搞定。",
+        ],
+        "tech": [
+            "这句话背后的潜台词其实很清楚：底层模型和工具的门槛正在被疯狂打穿，以后光靠信息差很难赚钱了，真正值钱的是你结合具体场景、用 AI 把结果做出来的能力。",
+            "说白了，算力和模型越卷越便宜，对普通创作者和中小团队其实是巨大利好——大厂在拼基建，我们正好顺手拿最便宜、最强的工具去解决身边的真实痛点。",
+        ],
+        "future": [
+            "顶流掌门人敢公开立下这种判断，背后都是拿真金白银和一线数据喂出来的判断。普通人不用去造大模型，但只要比身边人早半年把这些新能力用起来，就已经甩开一大截了。",
+            "你会发现，真正走在最前面的人，关注的从来不是今天又出了什么噱头，而是接下来一两年哪些行业会被彻底重构。提前把 AI 用顺手，就是咱们普通人成本最低的入场券。",
+        ],
+        "general": [
+            "站在金字塔尖的这批人，每天看到的都是行业最前沿的牌桌。把他们的大实话听懂、落到自己的日常提效和选题里，比盲目刷一百条快讯都有用。",
+            "一句话总结：跟紧最懂行的人看趋势，再回到自己的生活和工作里找能立刻用上的场景，这才是普通人面对 AI 时代最稳的姿态。",
+        ],
+    }
 
-    cta = f"听完{leader_name}这番话，你是觉得他说太夸张了，还是已经在发生？评论区聊聊你的真实感受。"
+    ctas = {
+        "risk": [
+            f"听完{leader_name}的警告，你觉得 AI 真的会失控，还是大佬们太焦虑了？评论区说说你的看法。",
+            f"如果是你，面对越来越猛的 AI，你更担心风险还是更看重机会？评论区聊聊。",
+        ],
+        "regulation": [
+            f"你赞同{leader_name}这个看法吗？AI 到底该严管还是放开跑，评论区见。",
+            f"听完{leader_name}的表态，你觉得这一轮 AI 变局对普通人是机会多还是挑战多？评论区告诉我。",
+        ],
+        "work": [
+            f"听完{leader_name}这句大实话，你现在工作里已经把 AI 用起来了吗？评论区打个卡。",
+            f"你觉得未来两年，哪些工作最先被 AI 改写？评论区聊聊你的真实感受。",
+        ],
+        "tech": [
+            f"同意{leader_name}这个判断的扣个 1，有不同看法也欢迎评论区直接聊。",
+            f"你平时用得最顺手的 AI 工具是哪一个？评论区分享一下，我也去实测看看。",
+        ],
+        "future": [
+            f"你觉得{leader_name}这个预判明年真能兑现吗？评论区留个言，咱们年底回头验证。",
+            f"面对{leader_name}说的这波趋势，你最想先用 AI 帮你搞定哪件事？评论区告诉我。",
+        ],
+        "general": [
+            f"听完{leader_name}这番话，你有什么启发？评论区一起聊聊。",
+            f"还想听我每天替你盯哪位 AI 顶流大佬的大实话？评论区点名，我给你安排。",
+        ],
+    }
 
-    full_script = f"{hook}\n\n{body}\n\n{cta}"
+    hook = hooks[theme][variant % len(hooks[theme])]
+    insight = insights[theme][variant % len(insights[theme])]
+    cta = ctas[theme][variant % len(ctas[theme])]
+
+    extra = ""
+    if summary:
+        t_norm = re.sub(r"[\W_]+", "", title.lower())
+        s_norm = re.sub(r"[\W_]+", "", summary.lower())
+        if s_norm and not s_norm.startswith(t_norm[:12]) and not t_norm.startswith(s_norm[:12]):
+            extra = f"他还补充到，{_normalize_chinese_quote(summary)}。"
+
+    quote_line = f"他最新直言：{core}。{extra}"
+    full_script = f"{hook}\n\n{quote_line}{insight}\n\n{cta}"
     return {
         "title": title,
         "core_quote": core,
