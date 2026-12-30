@@ -6,10 +6,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from config import append_history, load_config, load_history, load_news_cache
-from fetcher import fetch_all_news
+from fetcher import build_oral_script, fetch_all_news
 
 TZ_CN = timezone(timedelta(hours=8))
 SSL_CTX = ssl.create_default_context()
+# Stay comfortably below iOS APNs 4096-byte payload limit after JSON/title/url overhead
+MAX_BARK_BODY_BYTES = 3100
 
 
 def send_bark_notification(
@@ -60,23 +62,55 @@ def send_bark_notification(
         return {"ok": False, "code": 500, "message": f"网络异常：{exc}"}
 
 
-def format_digest_message(items: List[Dict[str, Any]], count: int = 5) -> Dict[str, Any]:
+def _truncate_utf8(text: str, max_bytes: int) -> str:
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return text
+    clipped = encoded[: max(0, max_bytes - 3)].decode("utf-8", errors="ignore").rstrip()
+    return clipped + "…"
+
+
+def format_digest_message(items: List[Dict[str, Any]], count: int = 3) -> Dict[str, Any]:
+    """Format ONLY top AI leaders' ready-to-shoot oral scripts directly into the Bark push."""
     picked = items[: max(1, count)]
     today_str = datetime.now(TZ_CN).strftime("%m月%d日")
-    title = f"今日AI热点速递（{today_str}）"
-    lines: List[str] = []
+    title = f"AI顶流口播（{today_str}）"
+
+    blocks: List[str] = []
+    included_ids: List[str] = []
+    used_bytes = 0
+
     for idx, it in enumerate(picked, start=1):
-        src = it.get("source_name", "").replace(" 中文快讯", "").replace(" AI 精选", "")
-        headline = it.get("title", "").strip()
-        lines.append(f"{idx}. [{src}] {headline}")
-    body = "\n".join(lines) if lines else "今天暂未抓到新的 AI 动态，稍后可手动刷新重试。"
+        leader_name = (it.get("leader_name") or "AI顶流").strip()
+        leader_title = (it.get("leader_title") or it.get("tag") or "").strip()
+        header = f"【{idx}】{leader_name}" + (f"（{leader_title}）" if leader_title else "")
+        script = (it.get("oral_script") or "").strip()
+        if not script:
+            script = build_oral_script(it)["full_script"]
+        # Collapse blank lines inside Bark body to keep mobile reading tight and crisp
+        compact_script = "\n".join(line.strip() for line in script.splitlines() if line.strip())
+        block = f"{header}\n{compact_script}"
+        sep_bytes = 2 if blocks else 0
+        block_bytes = len(block.encode("utf-8"))
+
+        if blocks and used_bytes + sep_bytes + block_bytes > MAX_BARK_BODY_BYTES:
+            break
+        if not blocks and block_bytes > MAX_BARK_BODY_BYTES:
+            block = _truncate_utf8(block, MAX_BARK_BODY_BYTES)
+            block_bytes = len(block.encode("utf-8"))
+
+        blocks.append(block)
+        included_ids.append(it.get("id"))
+        used_bytes += sep_bytes + block_bytes
+
+    body = "\n\n".join(blocks) if blocks else "今日暂未抓到新的 AI 顶流人物发声，已跳过无关快讯。"
     first_url = picked[0].get("url") if picked else None
     return {
         "title": title,
         "body": body,
         "url": first_url,
-        "count": len(picked),
-        "item_ids": [it.get("id") for it in picked],
+        "count": len(blocks),
+        "item_ids": included_ids,
     }
 
 
@@ -110,13 +144,13 @@ def push_daily_digest(
 
     items = cache.get("items", [])
     if not items:
-        res = {"ok": False, "code": 404, "message": "未抓到任何资讯，请检查网络或勾选的网站"}
+        res = {"ok": False, "code": 404, "message": "未抓到 AI 顶流人物发声，已跳过无关快讯"}
         append_history({
             "time": datetime.now(TZ_CN).strftime("%Y-%m-%d %H:%M:%S"),
             "date_key": today_key,
             "mode": "digest",
             "trigger": trigger,
-            "title": "抓取为空，未推送",
+            "title": "未抓到顶流发声，未推送",
             "preview": res["message"],
             "count": 0,
             "ok": False,
@@ -137,7 +171,7 @@ def push_daily_digest(
         "mode": "digest",
         "trigger": trigger,
         "title": digest["title"],
-        "preview": digest["body"],
+        "preview": digest["body"][:220],
         "count": digest["count"],
         "ok": send_res["ok"],
         "message": send_res["message"],
@@ -154,11 +188,14 @@ def push_daily_digest(
 def push_single_item(item: Dict[str, Any], trigger: str = "单条精选") -> Dict[str, Any]:
     cfg = load_config()
     today_key = datetime.now(TZ_CN).strftime("%Y-%m-%d")
-    src = item.get("source_name", "AI 资讯")
-    title = f"AI 单条精选｜{src}"
-    summary = item.get("summary", "").strip()
-    headline = item.get("title", "").strip()
-    body = headline if (not summary or summary == headline) else f"{headline}\n\n{summary}"
+    leader_name = (item.get("leader_name") or "AI顶流").strip()
+    leader_title = (item.get("leader_title") or item.get("tag") or "").strip()
+    title = f"AI顶流口播｜{leader_name}"
+    script = (item.get("oral_script") or "").strip()
+    if not script:
+        script = build_oral_script(item)["full_script"]
+    header = f"{leader_name}（{leader_title}）\n" if leader_title else ""
+    body = _truncate_utf8(f"{header}{script}", MAX_BARK_BODY_BYTES)
     send_res = send_bark_notification(
         title=title,
         body=body,
@@ -170,8 +207,8 @@ def push_single_item(item: Dict[str, Any], trigger: str = "单条精选") -> Dic
         "date_key": today_key,
         "mode": "single",
         "trigger": trigger,
-        "title": headline,
-        "preview": body[:160],
+        "title": item.get("title", leader_name),
+        "preview": body[:180],
         "count": 1,
         "ok": send_res["ok"],
         "message": send_res["message"],

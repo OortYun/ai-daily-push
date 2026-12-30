@@ -1,4 +1,4 @@
-name: 每日定时抓取AI资讯并推到手机
+name: 每日定时抓取AI顶流发声并推口播稿
 
 on:
   schedule:
@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   fetch-and-push:
@@ -21,18 +22,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 抓取最新AI资讯、更新手机页面并推送Bark
+      - name: 抓取AI顶流最新发言、加工成可拍口播稿并推送Bark
         env:
           BARK_KEY: ${{ secrets.BARK_KEY }}
-          BARK_GROUP: 每日AI速递
-          PUSH_COUNT: '5'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BARK_GROUP: AI顶流口播
+          PUSH_COUNT: '3'
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python3 run_cloud_daily.py
 
-      - name: 保存今日最新数据到手机页面
+      - name: 保存今日最新口播稿到手机页面
         run: |
           git config user.name "AI Daily Bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs/data.json
-          git diff --staged --quiet || git commit -m "更新每日AI资讯 $(date -u +'%Y-%m-%d')"
+          git diff --staged --quiet || git commit -m "更新每日AI顶流口播稿 $(date -u +'%Y-%m-%d')"
           git push

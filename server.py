@@ -142,7 +142,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not target:
                 self._send_json(404, {"ok": False, "message": "未找到该条消息"})
                 return
-            script = build_oral_script(target)
+            if target.get("oral_script"):
+                script = {
+                    "title": target.get("title", ""),
+                    "core_quote": target.get("core_quote") or target.get("title", ""),
+                    "full_script": target["oral_script"],
+                }
+            else:
+                script = build_oral_script(target)
             self._send_json(200, {"ok": True, "script": script})
             return
 

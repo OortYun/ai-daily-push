@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="每日AI口播" />
+  <meta name="apple-mobile-web-app-title" content="AI顶流口播" />
   <meta name="theme-color" content="#FFFFFF" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231E6BFF'/><text x='50' y='64' font-size='44' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>AI</text></svg>" />
-  <title>杨鑫乾 · 每日 AI 口播（手机版）</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231E6BFF'/><text x='50' y='64' font-size='42' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>AI</text></svg>" />
+  <title>杨鑫乾 · AI顶流口播（手机版）</title>
   <style>
     :root {
       --bg: #F5F7FB;
@@ -21,6 +21,10 @@
       --brand-soft: #EEF4FF;
       --green: #059669;
       --green-soft: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --purple: #6D28D9;
+      --purple-soft: #F5F3FF;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,12 +34,12 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
-      padding-bottom: env(safe-area-inset-bottom, 24px);
+      line-height: 1.55;
+      padding-bottom: env(safe-area-inset-bottom, 28px);
     }
 
     .app-shell {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -55,7 +59,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .brand {
@@ -81,7 +85,7 @@
 
     .title {
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
     }
 
@@ -90,6 +94,8 @@
       color: var(--muted);
       margin-top: 1px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .count-pill {
@@ -111,17 +117,20 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
 
     .tab {
-      flex: 1;
+      flex: 1 0 auto;
       border: 1px solid var(--line);
       background: #fff;
       color: #374151;
       border-radius: 999px;
-      padding: 7px 10px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -152,28 +161,40 @@
     }
 
     .feed {
-      padding: 14px 14px 36px;
+      padding: 14px 14px 40px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.04);
     }
 
-    .meta {
+    .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .leader-id {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: var(--muted);
+    }
+
+    .leader-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
     }
 
     .badge {
@@ -184,27 +205,56 @@
       white-space: nowrap;
     }
 
-    .badge-zh { background: var(--brand-soft); color: var(--brand); }
-    .badge-en { background: #F3F4F6; color: #374151; }
-    .badge-tag { background: #F9FAFB; border: 1px solid var(--line); color: #4B5563; }
+    .badge-ceo { background: var(--brand-soft); color: var(--brand); }
+    .badge-godfather { background: var(--purple-soft); color: var(--purple); }
+    .badge-china { background: var(--amber-soft); color: var(--amber); }
 
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      margin: 0 0 6px;
-      color: var(--ink);
+    .meta-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
-    .card-summary {
-      margin: 0 0 12px;
+    .quote-box {
+      padding: 9px 12px;
+      border-left: 3px solid var(--brand);
+      background: #F9FAFB;
+      border-radius: 0 8px 8px 0;
       font-size: 13.5px;
-      color: #4B5563;
-      line-height: 1.55;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 12px;
+    }
+
+    .script-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .ai-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .script-box {
+      padding: 13px 14px;
+      background: #F8FAFF;
+      border: 1px solid #DCE7FF;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      white-space: pre-line;
+      margin-bottom: 12px;
     }
 
     .actions {
@@ -216,9 +266,9 @@
     .btn {
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13.5px;
-      font-weight: 600;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
@@ -241,41 +291,19 @@
       box-shadow: 0 2px 8px rgba(5, 150, 105, 0.24);
     }
 
-    .btn-ghost {
-      background: #F9FAFB;
-      border-color: var(--line);
-      color: var(--ink);
-    }
-
     .btn-link {
       text-decoration: none;
       background: #fff;
       border-color: var(--line);
       color: #4B5563;
-      padding: 9px 10px;
+      padding: 10px 12px;
       font-size: 13px;
-    }
-
-    .script-panel {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      background: #F8FAFC;
-      border: 1px solid #DCE7FF;
-      border-radius: 10px;
-      font-size: 13.5px;
-      line-height: 1.7;
-      color: var(--ink);
-      white-space: pre-line;
-    }
-
-    .script-panel.open {
-      display: block;
+      font-weight: 600;
     }
 
     .empty {
       text-align: center;
-      padding: 40px 16px;
+      padding: 44px 16px;
       color: var(--muted);
       font-size: 14px;
     }
@@ -314,24 +342,25 @@
         <div class="brand">
           <div class="logo">AI</div>
           <div>
-            <div class="title">杨鑫乾 · 每日 AI 口播</div>
-            <div id="updatedText" class="sub">正在加载今日最新热点...</div>
+            <div class="title">杨鑫乾 · AI顶流口播</div>
+            <div id="updatedText" class="sub">只看 AI 行业最顶流说过的话 · 加载中...</div>
           </div>
         </div>
         <div id="countPill" class="count-pill">0 条</div>
       </div>
       <div class="controls">
         <div class="tabs" id="tabs">
-          <button class="tab active" data-filter="all">全部热点</button>
-          <button class="tab" data-filter="zh">中文快讯</button>
-          <button class="tab" data-filter="en">海外一手</button>
+          <button class="tab active" data-filter="all">全部顶流</button>
+          <button class="tab" data-filter="硅谷掌门">硅谷掌门</button>
+          <button class="tab" data-filter="AI教父科学家">AI教父/科学家</button>
+          <button class="tab" data-filter="国内顶流">国内顶流</button>
         </div>
-        <input id="searchInput" class="search" type="search" placeholder="搜关键词，比如 OpenAI、DeepSeek..." />
+        <input id="searchInput" class="search" type="search" placeholder="搜大佬或观点，比如 奥特曼、黄仁勋、辛顿、开源..." />
       </div>
     </header>
 
     <main id="feed" class="feed">
-      <div class="empty">正在拉取今日 AI 消息...</div>
+      <div class="empty">正在拉取 AI 行业顶流最新口播稿...</div>
     </main>
   </div>
 
@@ -342,7 +371,6 @@
       items: [],
       filter: "all",
       query: "",
-      openIds: new Set(),
     };
 
     function escapeHtml(s) {
@@ -382,53 +410,69 @@
       }
       if (btn) {
         const old = btn.textContent;
-        btn.textContent = "已复制口播稿";
+        btn.textContent = "已复制，直接去拍！";
         btn.classList.add("copied");
         setTimeout(() => {
           btn.textContent = old;
           btn.classList.remove("copied");
         }, 1800);
       }
-      showToast("口播提纲已复制，去剪映提词器直接粘贴！");
+      showToast("口播稿已复制，去剪映提词器直接粘贴开拍！");
+    }
+
+    function groupBadgeClass(group) {
+      if (group === "AI教父科学家") return "badge-godfather";
+      if (group === "国内顶流") return "badge-china";
+      return "badge-ceo";
     }
 
     function render() {
       const q = state.query.trim().toLowerCase();
       const list = state.items.filter(it => {
-        if (state.filter === "zh" && it.lang !== "zh") return false;
-        if (state.filter === "en" && it.lang !== "en") return false;
+        const grp = it.leader_group || it.category || "";
+        if (state.filter !== "all" && grp !== state.filter) return false;
         if (q) {
-          const hay = `${it.title} ${it.summary} ${it.source_name} ${it.tag}`.toLowerCase();
+          const hay = `${it.leader_name} ${it.leader_title} ${it.core_quote} ${it.oral_script} ${it.title}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      document.getElementById("countPill").textContent = `${list.length} 条`;
+      document.getElementById("countPill").textContent = `${list.length} 条口播`;
       const feed = document.getElementById("feed");
       if (!list.length) {
-        feed.innerHTML = `<div class="empty">这个分类下暂无匹配消息，换个关键词试试。</div>`;
+        feed.innerHTML = `<div class="empty">这个分类下暂无匹配的顶流发声，换个分类或关键词看看。</div>`;
         return;
       }
 
-      feed.innerHTML = list.map(it => {
-        const badgeCls = it.lang === "zh" ? "badge-zh" : "badge-en";
-        const isOpen = state.openIds.has(it.id);
+      feed.innerHTML = list.map((it, idx) => {
+        const grp = it.leader_group || it.category || "硅谷掌门";
+        const badgeCls = groupBadgeClass(grp);
+        const leaderName = it.leader_name || "AI 行业顶流";
+        const leaderTitle = it.leader_title || it.tag || "";
+        const coreQuote = it.core_quote || it.title || "";
+        const media = it.media_name || it.source_name || "";
+        const aiTag = it.polished_by_ai ? `<span class="ai-pill">AI 精加工</span>` : "";
+
         return `
           <article class="card">
-            <div class="meta">
-              <span class="badge ${badgeCls}">${escapeHtml(it.source_name)}</span>
-              ${it.tag ? `<span class="badge badge-tag">${escapeHtml(it.tag)}</span>` : ""}
-              <span>${escapeHtml(it.published_at)}</span>
+            <div class="leader-row">
+              <div class="leader-id">
+                <span class="leader-name">${escapeHtml(leaderName)}</span>
+                ${leaderTitle ? `<span class="badge ${badgeCls}">${escapeHtml(leaderTitle)}</span>` : ""}
+              </div>
             </div>
-            <h2 class="card-title">${escapeHtml(it.title)}</h2>
-            <p class="card-summary">${escapeHtml(it.summary)}</p>
+            <div class="meta-sub">${escapeHtml(media)} · ${escapeHtml(it.published_at)}</div>
+            <div class="quote-box">原话要点：${escapeHtml(coreQuote)}</div>
+            <div class="script-label">
+              <span>可直接开拍的口播词（第 ${idx + 1} 条）</span>
+              ${aiTag}
+            </div>
+            <div class="script-box">${escapeHtml(it.oral_script)}</div>
             <div class="actions">
               <button class="btn btn-copy" data-copy-id="${escapeHtml(it.id)}">一键复制口播提纲</button>
-              <button class="btn btn-ghost" data-toggle-id="${escapeHtml(it.id)}">${isOpen ? "收起口播" : "看口播"}</button>
-              <a class="btn btn-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">原文</a>
+              <a class="btn btn-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">原报道</a>
             </div>
-            <div class="script-panel ${isOpen ? "open" : ""}">${escapeHtml(it.oral_script)}</div>
           </article>
         `;
       }).join("");
@@ -440,14 +484,6 @@
         const id = copyBtn.getAttribute("data-copy-id");
         const item = state.items.find(x => x.id === id);
         if (item) copyText(item.oral_script, copyBtn);
-        return;
-      }
-      const toggleBtn = e.target.closest("[data-toggle-id]");
-      if (toggleBtn) {
-        const id = toggleBtn.getAttribute("data-toggle-id");
-        if (state.openIds.has(id)) state.openIds.delete(id);
-        else state.openIds.add(id);
-        render();
       }
     });
 
@@ -471,7 +507,7 @@
         const res = await fetch(dataUrl + "?t=" + Date.now());
         const data = await res.json();
         state.items = data.items || [];
-        document.getElementById("updatedText").textContent = `更新于 ${data.updated_at || "刚刚"}`;
+        document.getElementById("updatedText").textContent = `更新于 ${data.updated_at || "刚刚"} · 只看顶流观点`;
         render();
       } catch (e) {
         document.getElementById("feed").innerHTML = `<div class="empty">加载失败，请稍后刷新页面重试。</div>`;
