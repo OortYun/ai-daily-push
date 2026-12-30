@@ -15,7 +15,7 @@ from fetcher import build_oral_script
 
 SSL_CTX = ssl.create_default_context()
 DEFAULT_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
-DEFAULT_MODEL_CANDIDATES = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]
+DEFAULT_MODEL_CANDIDATES = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "openai/gpt-4o"]
 
 SYSTEM_PROMPT = """你是一位专门帮 20 出头的短视频创作者「杨鑫乾」写爆款 AI 观点口播稿的资深编导。
 你的任务是从候选素材中，**严格筛选并加工**出「AI 行业最顶流人物最新说过的、有洞察力的 AI 观点」，并直接写成**可以贴进提词器张嘴开拍的中文口播稿**。
@@ -106,13 +106,25 @@ def _call_chat_completion(
         headers={
             "Content-Type": "application/json; charset=utf-8",
             "Authorization": f"Bearer {api_key}",
-            "Accept": "application/json",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Accept-Encoding": "identity",
+            "User-Agent": "ai-daily-push/1.0",
         },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=45, context=SSL_CTX) as resp:
-            body = json.loads(resp.read().decode("utf-8", errors="ignore"))
+        with urllib.request.urlopen(req, timeout=50, context=SSL_CTX) as resp:
+            status_code = getattr(resp, "status", 200)
+            ct = resp.headers.get("Content-Type", "")
+            raw_bytes = resp.read()
+        raw_text = raw_bytes.decode("utf-8", errors="ignore").strip()
+        if not raw_text:
+            return None, f"{model}: empty body (status={status_code}, ct={ct})"
+        try:
+            body = json.loads(raw_text)
+        except Exception as je:
+            return None, f"{model}: non-JSON (status={status_code}, ct={ct}, preview={raw_text[:120]!r}): {je}"
         content = (
             body.get("choices", [{}])[0]
             .get("message", {})
@@ -120,7 +132,7 @@ def _call_chat_completion(
         )
         parsed = _extract_json_object(content)
         if not parsed or not isinstance(parsed.get("selected"), list):
-            return None, f"{model}: invalid JSON response"
+            return None, f"{model}: invalid JSON content (preview={content[:120]!r})"
         return parsed["selected"], None
     except urllib.error.HTTPError as exc:
         err_detail = exc.read().decode("utf-8", errors="ignore")[:240]
