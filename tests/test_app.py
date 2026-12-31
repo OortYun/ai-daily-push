@@ -215,15 +215,31 @@ class TestAITitansBarkPusher(unittest.TestCase):
                 self.assertEqual(ds["items"][0]["leader_name"], "萨姆·奥特曼")
                 self.assertTrue((td_path / "data.json").exists())
 
-            with patch.object(run_cloud_daily, "build_mobile_dataset", return_value=ds), \
+            with patch.object(run_cloud_daily, "DOCS_DATA_PATH", td_path / "data.json"), \
+                 patch.object(run_cloud_daily, "build_mobile_dataset", return_value=ds), \
                  patch.object(run_cloud_daily, "send_bark_notification", return_value={"ok": True, "code": 200, "message": "success"}) as mock_send, \
-                 patch.dict("os.environ", {"BARK_KEY": "test_key", "SITE_URL": "https://demo.github.io/ai-daily-push/"}):
+                 patch.dict("os.environ", {"BARK_KEY": "test_key", "SITE_URL": "https://demo.github.io/ai-daily-push/", "GITHUB_EVENT_NAME": "schedule"}):
                 rc = run_cloud_daily.main()
                 self.assertEqual(rc, 0)
                 _, kwargs = mock_send.call_args
                 self.assertEqual(kwargs["url"], "https://demo.github.io/ai-daily-push/")
                 self.assertIn("萨姆·奥特曼", kwargs["body"])
                 self.assertIn("一键复制单条口播词", kwargs["body"])
+
+                # Backup cron on same day must skip without calling Bark a second time
+                mock_send.reset_mock()
+                rc2 = run_cloud_daily.main()
+                self.assertEqual(rc2, 0)
+                mock_send.assert_not_called()
+
+            # Manual workflow_dispatch always runs even after schedule pushed today
+            with patch.object(run_cloud_daily, "DOCS_DATA_PATH", td_path / "data.json"), \
+                 patch.object(run_cloud_daily, "build_mobile_dataset", return_value=ds), \
+                 patch.object(run_cloud_daily, "send_bark_notification", return_value={"ok": True, "code": 200, "message": "success"}) as mock_send_manual, \
+                 patch.dict("os.environ", {"BARK_KEY": "test_key", "SITE_URL": "https://demo.github.io/ai-daily-push/", "GITHUB_EVENT_NAME": "workflow_dispatch"}):
+                rc3 = run_cloud_daily.main()
+                self.assertEqual(rc3, 0)
+                mock_send_manual.assert_called_once()
 
     def test_push_daily_digest_mocked_bark(self):
         with tempfile.TemporaryDirectory() as td:
